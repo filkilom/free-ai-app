@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Free AI — Studio</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-elevated: #18181c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --border-active: rgba(255, 255, 255, 0.45);
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #ffffff;
+      --accent-text: #09090b;
+      --emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 16px 96px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Тонкая архитектурная сетка на фоне с мягким затуханием */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Едва заметное верхнее холодное свечение */
+    .bg-spotlight {
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 420px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.07) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+      animation: breathe 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes breathe {
+      0% { opacity: 0.6; transform: translateX(-50%) scale(0.95); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+    }
+
+    /* Появление элементов каскадом */
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Шапка профиля */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(17, 17, 20, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 16px;
+      animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #27272a, #18181b);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 15px;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .user-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+      animation: pulse 2.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Плавающий сегментированный переключатель вкладок */
+    .tabs-wrapper {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 16px;
+      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tab-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      background: var(--surface-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 4px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.25s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Секции */
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+      animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.25s ease;
+    }
+
+    .label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    /* Карточки моделей (вместо скучного select) */
+    .model-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .model-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .model-item:active {
+      transform: scale(0.985);
+    }
+
+    .model-item.active {
+      background: var(--surface-elevated);
+      border-color: var(--border-active);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .model-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .model-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .model-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .model-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .model-item.active .model-tag {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    /* Селекты и поля ввода */
+    select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+    }
+
+    select:focus, textarea:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+    }
+
+    textarea {
+      min-height: 104px;
+      resize: none;
+      line-height: 1.5;
+      margin-bottom: 0;
+    }
+
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Кнопки шагов (Pills) */
+    .pills-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pill:active {
+      transform: scale(0.96);
+    }
+
+    .pill-val {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .pill-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .pill.active .pill-val,
+    .pill.active .pill-sub {
+      color: var(--accent-text);
+    }
+
+    /* Кастомный тумблер (Toggle Switch) */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .toggle-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .toggle-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: #27272a;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #a1a1aa;
+      border-radius: 50%;
+      transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+      background-color: var(--accent-text);
+    }
+
+    /* Премиальная кнопка действия с эффектом блика */
+    .action-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      margin-top: 14px;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.985);
+    }
+
+    .action-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 4.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 75% { left: -100%; }
+      100% { left: 200%; }
+    }
+
+    .info-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-spotlight"></div>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="user-box">
+      <div class="avatar" id="avatar">AI</div>
+      <div>
+        <div class="user-title" id="userName">Free AI Studio</div>
+        <div class="user-sub" id="userSub">Локальная рабочая станция</div>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>Online</span>
+    </div>
+  </header>
+
+  <!-- Навигация с плавающим индикатором -->
+  <nav class="tabs-wrapper">
+    <div class="tab-indicator" id="tabIndicator"></div>
+    <button type="button" class="tab-btn active" data-index="0" data-tab="image">Изображения</button>
+    <button type="button" class="tab-btn" data-index="1" data-tab="video">Видео</button>
+    <button type="button" class="tab-btn" data-index="2" data-tab="settings">Система</button>
+  </nav>
+
+  <!-- ВКЛАДКА 1: ИЗОБРАЖЕНИЯ -->
+  <section class="section active" id="tab-image">
+    <div class="card">
+      <div class="label"><span>Модель генерации</span><span>SD.cpp</span></div>
+      <div class="model-list" id="imgModelList">
+        <div class="model-item active" data-val="dreamshaper">
+          <div class="model-info">
+            <span class="model-name">DreamShaper 8</span>
+            <span class="model-desc">Универсальная модель · Быстрый рендер</span>
+          </div>
+          <span class="model-tag">SD 1.5</span>
+        </div>
+        <div class="model-item" data-val="realistic_vision">
+          <div class="model-info">
+            <span class="model-name">Realistic Vision V5.1</span>
+            <span class="model-desc">Фотореализм и портреты</span>
+          </div>
+          <span class="model-tag">SD 1.5</span>
+        </div>
+        <div class="model-item" data-val="realvisxl">
+          <div class="model-info">
+            <span class="model-name">RealVisXL V5.0 Lightning</span>
+            <span class="model-desc">Высокое разрешение 1024p за 6 шагов</span>
+          </div>
+          <span class="model-tag">SDXL</span>
+        </div>
+        <div class="model-item" data-val="juggernaut_xl">
+          <div class="model-info">
+            <span class="model-name">Juggernaut XL v9</span>
+            <span class="model-desc">Максимальная детализация и свет</span>
+          </div>
+          <span class="model-tag">SDXL</span>
+        </div>
+        <div class="model-item" data-val="zimage">
+          <div class="model-info">
+            <span class="model-name">Z-Image-Turbo</span>
+            <span class="model-desc">Умное понимание сложных сцен (~7 мин)</span>
+          </div>
+          <span class="model-tag">Pro</span>
+        </div>
+      </div>
+
+      <div class="label"><span>Формат и разрешение</span></div>
+      <select id="imgRes">
+        <option value="sq_hd">1:1 Квадрат — 2048×2048 (HD)</option>
+        <option value="sq_fast">1:1 Квадрат — 1536×1536 (Быстрее)</option>
+        <option value="wide_hd">16:9 Широкий — 1920×1088 (Full HD)</option>
+        <option value="wide_2k">16:9 Широкий — 2560×1440 (2K)</option>
+        <option value="vert_hd">9:16 Вертикальный — 1088×1920 (Full HD)</option>
+        <option value="vert_2k">9:16 Вертикальный — 1440×2560 (2K)</option>
+      </select>
+
+      <div class="label"><span>Этапы рендера (Шаги)</span></div>
+      <div class="pills-3" id="stepPills">
+        <div class="pill" data-steps="12">
+          <span class="pill-val">12</span>
+          <span class="pill-sub">Быстро</span>
+        </div>
+        <div class="pill active" data-steps="25">
+          <span class="pill-val">25</span>
+          <span class="pill-sub">Баланс</span>
+        </div>
+        <div class="pill" data-steps="50">
+          <span class="pill-val">50</span>
+          <span class="pill-sub">Максимум</span>
+        </div>
+      </div>
+
+      <div class="label"><span>Промпт (Описание сцены)</span></div>
+      <textarea id="imgPrompt" placeholder="Опишите кадр, освещение, стиль и детали..."></textarea>
+
+      <button type="button" class="action-btn" id="btnImage">Сгенерировать изображение</button>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА 2: ВИДЕО -->
+  <section class="section" id="tab-video">
+    <div class="card">
+      <div class="label"><span>Видеодвижок</span><span>Text-to-Video</span></div>
+      <div class="model-list" id="vidModelList">
+        <div class="model-item active" data-val="wan_t2v">
+          <div class="model-info">
+            <span class="model-name">Wan2.1 T2V 1.3B</span>
+            <span class="model-desc">Оптимальная скорость рендера</span>
+          </div>
+          <span class="model-tag">Fast</span>
+        </div>
+        <div class="model-item" data-val="wan_ti2v5b">
+          <div class="model-info">
+            <span class="model-name">Wan2.2 TI2V 5B Turbo</span>
+            <span class="model-desc">Повышенная плавность и детализация</span>
+          </div>
+          <span class="model-tag">HQ</span>
+        </div>
+      </div>
+
+      <div class="label"><span>Формат кадра</span></div>
+      <select id="vidRes">
+        <option value="vid_16_9">16:9 Горизонтальный — 512×288</option>
+        <option value="vid_9_16">9:16 Вертикальный — 288×512</option>
+        <option value="vid_1_1">1:1 Квадрат — 384×384</option>
+      </select>
+
+      <div class="label"><span>Длительность (16 FPS)</span></div>
+      <select id="vidDur">
+        <option value="1s">1 секунда (16 кадров) — ≈5 мин</option>
+        <option value="2s">2 секунды (32 кадра) — ≈10 мин</option>
+        <option value="3s">3 секунды (48 кадров) — ≈15 мин</option>
+      </select>
+
+      <div class="label"><span>Сценарий движения</span></div>
+      <textarea id="vidPrompt" placeholder="Опишите объект и движение камеры в кадре..."></textarea>
+
+      <button type="button" class="action-btn" id="btnVideo">Запустить рендер видео</button>
+    </div>
+
+    <div class="info-box">
+      Для анимации готовой фотографии (Image-to-Video) используйте команду «Создать видео» в меню чата и прикрепите исходный снимок.
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА 3: СИСТЕМА -->
+  <section class="section" id="tab-settings">
+    <div class="card">
+      <div class="label"><span>Нейросеть апскейла (4×)</span></div>
+      <select id="upscaleModel" style="margin-bottom: 0;">
+        <option value="realesrgan_x4plus">RealESRGAN x4plus — Фото и реализм</option>
+        <option value="ultrasharp">4x-UltraSharp — Мелкие детали</option>
+        <option value="nmkd_superscale">4x-NMKD-Superscale — Естественная текстура</option>
+        <option value="nomos2_mosr">4x-Nomos2 HQ MoSR — Ускоренный апскейл</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-title">Быстрый режим (Turbo)</div>
+          <div class="toggle-desc">Лёгкая LLM, 12 шагов генерации и быстрый Lanczos-ресайз</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="fastMode" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-title">Сбросить контекст диалога</div>
+          <div class="toggle-desc">Очистить личную историю сообщений в LM Studio</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="clearHistory" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <button type="button" class="action-btn" id="btnSettings">Применить конфигурацию</button>
+  </section>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+
+    let activeTab = "image";
+    let selectedImgModel = "dreamshaper";
+    let selectedVidModel = "wan_t2v";
+    let selectedSteps = 25;
+
+    const mainBtnTexts = {
+      image: "Сгенерировать изображение",
+      video: "Запустить рендер видео",
+      settings: "Применить конфигурацию"
+    };
+
+    function haptic(style = "light") {
+      try {
+        tg?.HapticFeedback?.impactOccurred(style);
+      } catch (e) {}
+    }
+
+    // Инициализация Telegram Mini App
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor("#09090b");
+      tg.setBackgroundColor("#09090b");
+
+      const user = tg.initDataUnsafe?.user;
+      if (user) {
+        const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ");
+        document.getElementById("userName").textContent = fullName || "Пользователь";
+        document.getElementById("userSub").textContent = user.username ? `@${user.username}` : `ID ${user.id}`;
+        if (user.photo_url) {
+          document.getElementById("avatar").innerHTML = `<img src="${user.photo_url}" alt="">`;
+        } else {
+          document.getElementById("avatar").textContent = (user.first_name || "A")[0].toUpperCase();
+        }
+      }
+
+      tg.MainButton.setText(mainBtnTexts.image);
+      tg.MainButton.setParams({ color: "#fafafa", text_color: "#09090b" });
+      tg.MainButton.show();
+      tg.MainButton.onClick(submitPayload);
+    }
+
+    // Анимированное переключение табов
+    const indicator = document.getElementById("tabIndicator");
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        haptic("light");
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+
+        btn.classList.add("active");
+        const index = Number(btn.dataset.index);
+        indicator.style.transform = `translateX(${index * 100}%)`;
+
+        activeTab = btn.dataset.tab;
+        document.getElementById(`tab-${activeTab}`).classList.add("active");
+
+        if (tg) tg.MainButton.setText(mainBtnTexts[activeTab]);
+      });
+    });
+
+    // Выбор модели картинок
+    document.querySelectorAll("#imgModelList .model-item").forEach(item => {
+      item.addEventListener("click", () => {
+        haptic("light");
+        document.querySelectorAll("#imgModelList .model-item").forEach(el => el.classList.remove("active"));
+        item.classList.add("active");
+        selectedImgModel = item.dataset.val;
+      });
+    });
+
+    // Выбор модели видео
+    document.querySelectorAll("#vidModelList .model-item").forEach(item => {
+      item.addEventListener("click", () => {
+        haptic("light");
+        document.querySelectorAll("#vidModelList .model-item").forEach(el => el.classList.remove("active"));
+        item.classList.add("active");
+        selectedVidModel = item.dataset.val;
+      });
+    });
+
+    // Выбор шагов
+    document.querySelectorAll("#stepPills .pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        haptic("light");
+        document.querySelectorAll("#stepPills .pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        selectedSteps = Number(pill.dataset.steps);
+      });
+    });
+
+    // Тактильный отклик на тумблеры
+    document.querySelectorAll(".switch input").forEach(sw => {
+      sw.addEventListener("change", () => haptic("medium"));
+    });
+
+    function submitPayload() {
+      const payload = { action: activeTab };
+
+      if (activeTab === "image") {
+        const prompt = document.getElementById("imgPrompt").value.trim();
+        if (!prompt) {
+          haptic("heavy");
+          tg?.showAlert ? tg.showAlert("Введите описание изображения") : alert("Введите описание изображения");
+          return;
+        }
+        payload.image_model = selectedImgModel;
+        payload.res_key = document.getElementById("imgRes").value;
+        payload.steps = selectedSteps;
+        payload.prompt = prompt;
+      } else if (activeTab === "video") {
+        const prompt = document.getElementById("vidPrompt").value.trim();
+        if (!prompt) {
+          haptic("heavy");
+          tg?.showAlert ? tg.showAlert("Введите сценарий для видео") : alert("Введите сценарий для видео");
+          return;
+        }
+        payload.video_model = selectedVidModel;
+        payload.res_key = document.getElementById("vidRes").value;
+        payload.duration_key = document.getElementById("vidDur").value;
+        payload.prompt = prompt;
+      } else if (activeTab === "settings") {
+        payload.upscale_model = document.getElementById("upscaleModel").value;
+        payload.fast_mode = document.getElementById("fastMode").checked;
+        payload.clear_history = document.getElementById("clearHistory").checked;
+      }
+
+      haptic("medium");
+      if (tg) {
+        tg.sendData(JSON.stringify(payload));
+        tg.close();
+      } else {
+        console.log("Payload:", payload);
+        alert("Готово! Отправлено в бота:\n" + JSON.stringify(payload, null, 2));
+      }
+    }
+
+    document.getElementById("btnImage").addEventListener("click", submitPayload);
+    document.getElementById("btnVideo").addEventListener("click", submitPayload);
+    document.getElementById("btnSettings").addEventListener("click", submitPayload);
+  </script>
+</body>
+</html>
