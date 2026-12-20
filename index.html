@@ -11,7 +11,6 @@
       --surface: #111114;
       --surface-elevated: #18181c;
       --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(255, 255, 255, 0.16);
       --border-active: rgba(255, 255, 255, 0.45);
       --text-primary: #fafafa;
       --text-secondary: #a1a1aa;
@@ -28,7 +27,7 @@
 
     body {
       margin: 0;
-      padding: 16px 16px 96px;
+      padding: 14px 14px 96px;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
       background-color: var(--bg);
       color: var(--text-primary);
@@ -37,7 +36,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Тонкая архитектурная сетка на фоне с мягким затуханием */
     .bg-grid {
       position: fixed;
       inset: 0;
@@ -51,7 +49,6 @@
       pointer-events: none;
     }
 
-    /* Едва заметное верхнее холодное свечение */
     .bg-spotlight {
       position: fixed;
       top: -120px;
@@ -70,70 +67,50 @@
       100% { opacity: 1; transform: translateX(-50%) scale(1.05); }
     }
 
-    /* Появление элементов каскадом */
     @keyframes slideUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Шапка профиля */
+    /* Шапка */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
-      background: rgba(17, 17, 20, 0.75);
+      padding: 11px 14px;
+      background: rgba(17, 17, 20, 0.8);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
       border-radius: 18px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .user-box {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
 
     .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       background: linear-gradient(145deg, #27272a, #18181b);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--text-primary);
       display: grid;
       place-items: center;
       font-weight: 600;
-      font-size: 15px;
+      font-size: 14px;
       overflow: hidden;
     }
 
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    .user-title {
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .user-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 1px;
-    }
+    .user-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+    .user-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
 
     .status-pill {
       display: inline-flex;
@@ -162,16 +139,16 @@
       50% { opacity: 0.4; }
     }
 
-    /* Плавающий сегментированный переключатель вкладок */
+    /* Навигация на 4 вкладки */
     .tabs-wrapper {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 4px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -180,7 +157,7 @@
       top: 4px;
       bottom: 4px;
       left: 4px;
-      width: calc((100% - 8px) / 3);
+      width: calc((100% - 8px) / 4);
       background: var(--surface-elevated);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 10px;
@@ -195,8 +172,8 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 9px 4px;
-      font-size: 13px;
+      padding: 9px 2px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       transition: color 0.25s ease;
@@ -207,11 +184,7 @@
       font-weight: 600;
     }
 
-    /* Секции */
-    .section {
-      display: none;
-    }
-
+    .section { display: none; }
     .section.active {
       display: block;
       animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -221,9 +194,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 12px;
-      transition: border-color 0.25s ease;
     }
 
     .label {
@@ -235,22 +207,138 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
-    /* Карточки моделей (вместо скучного select) */
+    /* ЧАТ С ИИ */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 220px);
+      min-height: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .chat-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .chat-mode-tag {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mini-btn:active { transform: scale(0.95); }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 15px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      animation: slideUp 0.22s ease;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-bottom-right-radius: 4px;
+      font-weight: 500;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chat-input-bar input:focus {
+      border-color: var(--border-active);
+    }
+
+    .send-icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .send-icon-btn:active { transform: scale(0.93); }
+
+    /* Карточки моделей */
     .model-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .model-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 14px;
+      padding: 11px 13px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -258,9 +346,7 @@
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .model-item:active {
-      transform: scale(0.985);
-    }
+    .model-item:active { transform: scale(0.985); }
 
     .model-item.active {
       background: var(--surface-elevated);
@@ -268,22 +354,9 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
-    .model-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .model-name {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .model-desc {
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
+    .model-info { display: flex; flex-direction: column; gap: 2px; }
+    .model-name { font-size: 13.5px; font-weight: 600; }
+    .model-desc { font-size: 11.5px; color: var(--text-muted); }
 
     .model-tag {
       font-size: 11px;
@@ -302,8 +375,7 @@
       font-weight: 600;
     }
 
-    /* Селекты и поля ввода */
-    select, textarea {
+    select, textarea, input[type="text"].std-input {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -313,8 +385,8 @@
       font-family: inherit;
       font-size: 14px;
       outline: none;
-      margin-bottom: 16px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      margin-bottom: 15px;
+      transition: border-color 0.2s ease;
     }
 
     select {
@@ -325,69 +397,41 @@
       padding-right: 38px;
     }
 
-    select:focus, textarea:focus {
+    select:focus, textarea:focus, input[type="text"].std-input:focus {
       border-color: var(--border-active);
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
     }
 
     textarea {
-      min-height: 104px;
+      min-height: 96px;
       resize: none;
       line-height: 1.5;
       margin-bottom: 0;
     }
 
-    textarea::placeholder {
-      color: var(--text-muted);
-    }
-
-    /* Кнопки шагов (Pills) */
     .pills-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .pill {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 10px 6px;
+      padding: 9px 6px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .pill:active {
-      transform: scale(0.96);
-    }
+    .pill:active { transform: scale(0.96); }
+    .pill-val { display: block; font-size: 14px; font-weight: 600; }
+    .pill-sub { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-    .pill-val {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
+    .pill.active { background: var(--accent); border-color: var(--accent); }
+    .pill.active .pill-val, .pill.active .pill-sub { color: var(--accent-text); }
 
-    .pill-sub {
-      display: block;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .pill.active .pill-val,
-    .pill.active .pill-sub {
-      color: var(--accent-text);
-    }
-
-    /* Кастомный тумблер (Toggle Switch) */
     .toggle-row {
       display: flex;
       align-items: center;
@@ -396,18 +440,8 @@
       padding: 4px 0;
     }
 
-    .toggle-title {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-
-    .toggle-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      line-height: 1.35;
-    }
+    .toggle-title { font-size: 14px; font-weight: 500; }
+    .toggle-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
 
     .switch {
       position: relative;
@@ -416,11 +450,7 @@
       flex-shrink: 0;
     }
 
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
+    .switch input { opacity: 0; width: 0; height: 0; }
 
     .slider {
       position: absolute;
@@ -444,37 +474,26 @@
       transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .switch input:checked + .slider {
-      background-color: var(--accent);
-      border-color: var(--accent);
-    }
+    .switch input:checked + .slider { background-color: var(--accent); border-color: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(20px); background-color: var(--accent-text); }
 
-    .switch input:checked + .slider::before {
-      transform: translateX(20px);
-      background-color: var(--accent-text);
-    }
-
-    /* Премиальная кнопка действия с эффектом блика */
     .action-btn {
       position: relative;
       overflow: hidden;
       width: 100%;
       margin-top: 14px;
-      padding: 15px;
+      padding: 14px;
       border: none;
       border-radius: 14px;
       background: var(--accent);
       color: var(--accent-text);
       font-size: 14.5px;
       font-weight: 600;
-      letter-spacing: -0.01em;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
+      transition: transform 0.15s ease;
     }
 
-    .action-btn:active {
-      transform: scale(0.985);
-    }
+    .action-btn:active { transform: scale(0.985); }
 
     .action-btn::after {
       content: "";
@@ -494,8 +513,8 @@
     }
 
     .info-box {
-      margin-top: 12px;
-      padding: 12px 14px;
+      margin-top: 10px;
+      padding: 11px 13px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.02);
       border: 1px solid var(--border);
@@ -509,7 +528,6 @@
   <div class="bg-grid"></div>
   <div class="bg-spotlight"></div>
 
-  <!-- Шапка -->
   <header class="header">
     <div class="user-box">
       <div class="avatar" id="avatar">AI</div>
@@ -524,16 +542,40 @@
     </div>
   </header>
 
-  <!-- Навигация с плавающим индикатором -->
   <nav class="tabs-wrapper">
     <div class="tab-indicator" id="tabIndicator"></div>
-    <button type="button" class="tab-btn active" data-index="0" data-tab="image">Изображения</button>
-    <button type="button" class="tab-btn" data-index="1" data-tab="video">Видео</button>
-    <button type="button" class="tab-btn" data-index="2" data-tab="settings">Система</button>
+    <button type="button" class="tab-btn active" data-index="0" data-tab="chat">Диалог</button>
+    <button type="button" class="tab-btn" data-index="1" data-tab="image">Картинки</button>
+    <button type="button" class="tab-btn" data-index="2" data-tab="video">Видео</button>
+    <button type="button" class="tab-btn" data-index="3" data-tab="settings">Система</button>
   </nav>
 
-  <!-- ВКЛАДКА 1: ИЗОБРАЖЕНИЯ -->
-  <section class="section active" id="tab-image">
+  <!-- ВКЛАДКА 1: ЖИВОЙ ЧАТ С ИИ -->
+  <section class="section active" id="tab-chat">
+    <div class="chat-box">
+      <div class="chat-header-bar">
+        <span class="chat-mode-tag" id="chatStatusTag">LM Studio · Локальный ИИ</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="mini-btn" id="btnChatClear">Очистить</button>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">Привет! Я локальный ассистент Free AI. Спрашивай что угодно — отвечу прямо здесь или отправлю запрос в чат бота.</div>
+      </div>
+      <div class="chat-input-bar">
+        <input type="text" id="chatInput" placeholder="Напишите сообщение ИИ..." autocomplete="off" />
+        <button type="button" class="send-icon-btn" id="chatSendBtn" title="Отправить">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА 2: ИЗОБРАЖЕНИЯ -->
+  <section class="section" id="tab-image">
     <div class="card">
       <div class="label"><span>Модель генерации</span><span>SD.cpp</span></div>
       <div class="model-list" id="imgModelList">
@@ -607,7 +649,7 @@
     </div>
   </section>
 
-  <!-- ВКЛАДКА 2: ВИДЕО -->
+  <!-- ВКЛАДКА 3: ВИДЕО -->
   <section class="section" id="tab-video">
     <div class="card">
       <div class="label"><span>Видеодвижок</span><span>Text-to-Video</span></div>
@@ -647,14 +689,18 @@
 
       <button type="button" class="action-btn" id="btnVideo">Запустить рендер видео</button>
     </div>
-
-    <div class="info-box">
-      Для анимации готовой фотографии (Image-to-Video) используйте команду «Создать видео» в меню чата и прикрепите исходный снимок.
-    </div>
   </section>
 
-  <!-- ВКЛАДКА 3: СИСТЕМА -->
+  <!-- ВКЛАДКА 4: СИСТЕМА -->
   <section class="section" id="tab-settings">
+    <div class="card">
+      <div class="label"><span>Адрес API для чата в приложении</span><span>Опционально</span></div>
+      <input type="text" class="std-input" id="apiEndpoint" placeholder="https://trycloudflare.com" style="margin-bottom: 6px;" />
+      <div style="font-size: 11.5px; color: var(--text-muted); line-height: 1.4;">
+        Если оставить пустым, сообщение из чата отправится напрямую в Telegram-бот. Если указать HTTPS-адрес твоего API — ИИ ответит прямо внутри окна.
+      </div>
+    </div>
+
     <div class="card">
       <div class="label"><span>Нейросеть апскейла (4×)</span></div>
       <select id="upscaleModel" style="margin-bottom: 0;">
@@ -697,24 +743,25 @@
   <script>
     const tg = window.Telegram?.WebApp;
 
-    let activeTab = "image";
+    let activeTab = "chat";
     let selectedImgModel = "dreamshaper";
     let selectedVidModel = "wan_t2v";
     let selectedSteps = 25;
+    let chatHistory = [
+      { role: "system", content: "Ты — локальный ассистент Free AI. Отвечай на русском языке чётко и по делу." }
+    ];
 
-    const mainBtnTexts = {
-      image: "Сгенерировать изображение",
-      video: "Запустить рендер видео",
-      settings: "Применить конфигурацию"
-    };
+    // Восстановление сохранённого API-адреса (если пользователь вводил туннель)
+    const apiInput = document.getElementById("apiEndpoint");
+    apiInput.value = localStorage.getItem("free_ai_api_url") || "";
+    apiInput.addEventListener("change", () => {
+      localStorage.setItem("free_ai_api_url", apiInput.value.trim().replace(/\/$/, ""));
+    });
 
     function haptic(style = "light") {
-      try {
-        tg?.HapticFeedback?.impactOccurred(style);
-      } catch (e) {}
+      try { tg?.HapticFeedback?.impactOccurred(style); } catch (e) {}
     }
 
-    // Инициализация Telegram Mini App
     if (tg) {
       tg.ready();
       tg.expand();
@@ -732,14 +779,9 @@
           document.getElementById("avatar").textContent = (user.first_name || "A")[0].toUpperCase();
         }
       }
-
-      tg.MainButton.setText(mainBtnTexts.image);
-      tg.MainButton.setParams({ color: "#fafafa", text_color: "#09090b" });
-      tg.MainButton.show();
-      tg.MainButton.onClick(submitPayload);
     }
 
-    // Анимированное переключение табов
+    // Переключение табов
     const indicator = document.getElementById("tabIndicator");
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -748,17 +790,13 @@
         document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
 
         btn.classList.add("active");
-        const index = Number(btn.dataset.index);
-        indicator.style.transform = `translateX(${index * 100}%)`;
-
+        indicator.style.transform = `translateX(${Number(btn.dataset.index) * 100}%)`;
         activeTab = btn.dataset.tab;
         document.getElementById(`tab-${activeTab}`).classList.add("active");
-
-        if (tg) tg.MainButton.setText(mainBtnTexts[activeTab]);
       });
     });
 
-    // Выбор модели картинок
+    // Выбор моделей и шагов
     document.querySelectorAll("#imgModelList .model-item").forEach(item => {
       item.addEventListener("click", () => {
         haptic("light");
@@ -768,7 +806,6 @@
       });
     });
 
-    // Выбор модели видео
     document.querySelectorAll("#vidModelList .model-item").forEach(item => {
       item.addEventListener("click", () => {
         haptic("light");
@@ -778,7 +815,6 @@
       });
     });
 
-    // Выбор шагов
     document.querySelectorAll("#stepPills .pill").forEach(pill => {
       pill.addEventListener("click", () => {
         haptic("light");
@@ -788,55 +824,153 @@
       });
     });
 
-    // Тактильный отклик на тумблеры
-    document.querySelectorAll(".switch input").forEach(sw => {
-      sw.addEventListener("change", () => haptic("medium"));
+    // --- ЛОГИКА ЧАТА С ИИ ---
+    const chatMessagesEl = document.getElementById("chatMessages");
+    const chatInputEl = document.getElementById("chatInput");
+
+    function appendMessage(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      chatMessagesEl.appendChild(div);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      return div;
+    }
+
+    document.getElementById("btnChatClear").addEventListener("click", () => {
+      haptic("medium");
+      chatHistory = [chatHistory[0]];
+      chatMessagesEl.innerHTML = "";
+      appendMessage("ai", "Контекст диалога очищен. О чём поговорим?");
     });
 
-    function submitPayload() {
-      const payload = { action: activeTab };
+    async function handleChatSend() {
+      const text = chatInputEl.value.trim();
+      if (!text) return;
 
-      if (activeTab === "image") {
-        const prompt = document.getElementById("imgPrompt").value.trim();
-        if (!prompt) {
-          haptic("heavy");
-          tg?.showAlert ? tg.showAlert("Введите описание изображения") : alert("Введите описание изображения");
-          return;
+      haptic("light");
+      chatInputEl.value = "";
+      appendMessage("user", text);
+
+      const apiUrl = apiInput.value.trim().replace(/\/$/, "");
+
+      // Если API-туннель не указан — отправляем вопрос напрямую в Telegram-бот
+      if (!apiUrl) {
+        if (tg) {
+          tg.sendData(JSON.stringify({ action: "chat", prompt: text }));
+          tg.close();
+        } else {
+          appendMessage("ai", "Укажите HTTPS-адрес сервера во вкладке «Система», чтобы общаться прямо здесь, или откройте приложение через кнопку в боте.");
         }
-        payload.image_model = selectedImgModel;
-        payload.res_key = document.getElementById("imgRes").value;
-        payload.steps = selectedSteps;
-        payload.prompt = prompt;
-      } else if (activeTab === "video") {
-        const prompt = document.getElementById("vidPrompt").value.trim();
-        if (!prompt) {
-          haptic("heavy");
-          tg?.showAlert ? tg.showAlert("Введите сценарий для видео") : alert("Введите сценарий для видео");
-          return;
-        }
-        payload.video_model = selectedVidModel;
-        payload.res_key = document.getElementById("vidRes").value;
-        payload.duration_key = document.getElementById("vidDur").value;
-        payload.prompt = prompt;
-      } else if (activeTab === "settings") {
-        payload.upscale_model = document.getElementById("upscaleModel").value;
-        payload.fast_mode = document.getElementById("fastMode").checked;
-        payload.clear_history = document.getElementById("clearHistory").checked;
+        return;
       }
 
-      haptic("medium");
-      if (tg) {
-        tg.sendData(JSON.stringify(payload));
-        tg.close();
-      } else {
-        console.log("Payload:", payload);
-        alert("Готово! Отправлено в бота:\n" + JSON.stringify(payload, null, 2));
+      // Живой потоковый диалог с твоим сервером / LM Studio
+      chatHistory.push({ role: "user", content: text });
+      const aiBubble = appendMessage("ai", "▍");
+      let fullReply = "";
+
+      try {
+        const res = await fetch(`${apiUrl}/v1/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: chatHistory,
+            temperature: 0.6,
+            stream: true
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split("\n");
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const jsonStr = line.slice(6).trim();
+            if (jsonStr === "[DONE]") break;
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const delta = parsed.choices?.[0]?.delta?.content;
+              if (delta) {
+                fullReply += delta;
+                aiBubble.textContent = fullReply + " ▍";
+                chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+              }
+            } catch (e) {}
+          }
+        }
+
+        aiBubble.textContent = fullReply || "Пустой ответ от модели.";
+        chatHistory.push({ role: "assistant", content: fullReply });
+        haptic("light");
+      } catch (err) {
+        aiBubble.textContent = `Ошибка подключения к серверу (${err.message}). Проверь туннель или отправь запрос через бота.`;
       }
     }
 
-    document.getElementById("btnImage").addEventListener("click", submitPayload);
-    document.getElementById("btnVideo").addEventListener("click", submitPayload);
-    document.getElementById("btnSettings").addEventListener("click", submitPayload);
+    document.getElementById("chatSendBtn").addEventListener("click", handleChatSend);
+    chatInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleChatSend();
+    });
+
+    // --- ОТПРАВКА ЗАДАЧ В БОТА (КАРТИНКИ, ВИДЕО, НАСТРОЙКИ) ---
+    function sendToBot(payload) {
+      haptic("medium");
+      if (tg && tg.initData) {
+        tg.sendData(JSON.stringify(payload));
+        tg.close();
+      } else {
+        alert("Откройте приложение через кнопку в нижней клавиатуре Telegram-бота, чтобы передать задачу на ПК.");
+      }
+    }
+
+    document.getElementById("btnImage").addEventListener("click", () => {
+      const prompt = document.getElementById("imgPrompt").value.trim();
+      if (!prompt) {
+        haptic("heavy");
+        tg?.showAlert ? tg.showAlert("Введите описание изображения") : alert("Введите описание изображения");
+        return;
+      }
+      sendToBot({
+        action: "image",
+        image_model: selectedImgModel,
+        res_key: document.getElementById("imgRes").value,
+        steps: selectedSteps,
+        prompt
+      });
+    });
+
+    document.getElementById("btnVideo").addEventListener("click", () => {
+      const prompt = document.getElementById("vidPrompt").value.trim();
+      if (!prompt) {
+        haptic("heavy");
+        tg?.showAlert ? tg.showAlert("Введите сценарий для видео") : alert("Введите сценарий для видео");
+        return;
+      }
+      sendToBot({
+        action: "video",
+        video_model: selectedVidModel,
+        res_key: document.getElementById("vidRes").value,
+        duration_key: document.getElementById("vidDur").value,
+        prompt
+      });
+    });
+
+    document.getElementById("btnSettings").addEventListener("click", () => {
+      sendToBot({
+        action: "settings",
+        upscale_model: document.getElementById("upscaleModel").value,
+        fast_mode: document.getElementById("fastMode").checked,
+        clear_history: document.getElementById("clearHistory").checked
+      });
+    });
   </script>
 </body>
 </html>
